@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs inside the Run Cloud desktop sandbox created by play.mjs.
+# Runs inside the Run Cloud desktop sandbox created by play.sh.
 set -euo pipefail
 cd -- "$(dirname -- "$0")"
 source_dir=$PWD

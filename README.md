@@ -8,16 +8,17 @@ Play your own StarCraft v1.10 in a Run Cloud sandbox. The game streams through t
 
 Source your own legally obtained copy of StarCraft. Supply the installed game directory and an ISO of your disc. The cursor patch requires the exact 32-bit v1.10 executable pinned in [patch_game.py](patch_game.py). Keep your game files outside this checkout.
 
-Get a Run Cloud API key and set `RUN_CLOUD_API_KEY` in your shell. Use Node.js 22 or later and `tar`.
+Use Bash, `tar`, `jq` and the Run Cloud CLI. Sign in with `runcloud login` or set `RUN_CLOUD_API_KEY`.
 
 ```bash
 git clone https://github.com/v4dkou/starcraft-cloud-cursor.git
 cd starcraft-cloud-cursor
-npm ci
-npm run play -- /path/to/installed/Starcraft /path/to/disc.iso
+./play.sh /path/to/installed/Starcraft /path/to/disc.iso
 ```
 
-Allow a few minutes for the private upload and Wine installation. The launcher imports the game's `.reg` files and prints a signed link to open in Chrome. The sandbox expires after one hour. To stop it sooner, use the `runcloud sandbox rm` command it prints.
+Allow a few minutes for the private upload and Wine installation. The launcher imports the game's `.reg` files and prints a signed link to open in Chrome. Leave the launcher running while you play. It destroys the sandbox when you press Ctrl-C or reach the one-hour limit.
+
+Run Cloud also sets a one-hour timeout. If the launcher is killed before it can clean up, the timeout pauses the sandbox. Run `runcloud sandbox rm <sandbox-id>` to remove it.
 
 Append `--gpu` to select `runcloud/desktop-gpu` when the GPU desktop image is available on your account. Both profiles stream the game's 640×480 screen through Run Cloud's built-in Voxl viewer.
 
