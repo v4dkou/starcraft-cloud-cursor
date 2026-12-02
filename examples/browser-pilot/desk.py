@@ -8,13 +8,9 @@ from Xlib import X, XK, display
 from Xlib.ext import xtest
 
 
-# In the published 1280×720 recording the game occupies this part of Chrome.
-# Keep the rehearsed points in recording pixels and map them to the live viewer.
-GAME_X, GAME_Y, GAME_WIDTH, GAME_HEIGHT = 218, 87, 843, 632
-
-
 class Desktop:
-    def __init__(self):
+    def __init__(self, recorded_surface):
+        self.recorded_surface = recorded_surface
         self.x = display.Display()
         self.root = self.x.screen().root
         self.display_name = self.x.get_display_name()
@@ -26,8 +22,9 @@ class Desktop:
 
     def point(self, x, y):
         left, top, width, height = self.surface
-        return (round(left + (x - GAME_X) * width / GAME_WIDTH),
-                round(top + (y - GAME_Y) * height / GAME_HEIGHT))
+        source = self.recorded_surface
+        return (round(left + (x - source['left']) * width / source['width']),
+                round(top + (y - source['top']) * height / source['height']))
 
     def move_screen(self, x, y):
         xtest.fake_input(self.x, X.MotionNotify, root=self.root, x=round(x), y=round(y))

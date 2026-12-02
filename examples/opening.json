@@ -1,0 +1,28 @@
+{
+  "recordedSurface": { "left": 218, "top": 87, "width": 843, "height": 632 },
+  "hudBox": [792, 90, 811, 110],
+  "start": [929, 600],
+  "steps": [
+    { "action": "snap", "args": ["first-frame.png"] },
+    { "at": 0.2, "action": "drag", "args": [525, 438, 679, 489] },
+    { "action": "click", "args": [365, 382, 3], "caption": "1  Send SCVs to minerals", "mark": "assigned initial SCVs to minerals" },
+    { "at": 2.0, "action": "click", "args": [640, 344] },
+    { "at": 2.65, "action": "click", "args": [905, 580] },
+    { "at": 3.32, "action": "click", "args": [905, 580], "caption": "2  Train more SCVs", "mark": "queued two SCVs" },
+    { "at": 4.15, "action": "snap", "args": ["scvs-queued.png"] },
+    { "at": 5.0, "action": "click", "args": [711, 461] },
+    { "at": 5.62, "action": "key", "args": ["b"] },
+    { "at": 6.23, "action": "key", "args": ["b"] },
+    { "at": 7.0, "action": "glide", "args": [829, 353] },
+    { "at": 7.48, "action": "click", "args": [829, 353], "caption": "3  Build a Barracks", "mark": "sent Barracks placement" },
+    { "at": 10.5, "action": "snap", "args": ["barracks.png"] },
+    { "at": 11.8, "action": "glide", "args": [705, 300] },
+    { "action": "key", "args": ["Right", 0.235] },
+    { "wait": 0.7, "action": "click", "args": [298, 619] },
+    { "wait": 0.6, "action": "glide", "args": [705, 304] },
+    { "at": 18, "action": "snap", "args": ["progress.png"] },
+    { "at": 29.92, "action": "snap", "args": ["end.png"] }
+  ],
+  "openingSeconds": 30,
+  "cursorMotion": { "center": [830, 304], "radius": [49, 32], "samples": 145, "interval": 0.018, "hold": 0.32 }
+}

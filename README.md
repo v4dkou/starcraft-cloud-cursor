@@ -37,31 +37,48 @@ On the recording's authenticated dev route, the median click-to-visible response
 
 ### Run the gameplay pilot
 
-The [pilot](examples/pilot/pilot.py) replays the recorded opening on the Terran practice map. It clicks **Start**, watches for the mineral icon in a screenshot, and times its moves from the first playable frame. It drags over the starting SCVs, right-clicks the minerals, queues two workers at the Command Center, and sends `B`, `B` to place a Barracks. At 30 seconds it pauses Voxl’s video worker through Chrome DevTools and moves the real X11 pointer in a figure eight. [X11 input](examples/pilot/desk.py) · [Chrome controls](examples/pilot/record_browser.py)
+Both examples replay the same opening. The pilot clicks **Start**, watches for the mineral HUD, and runs a shared sequence timed from the first playable frame. It sends the starting SCVs to mine, queues two more workers at the Command Center, and places a Barracks. At 30 seconds it moves the pointer in a figure eight. [Shared sequence](examples/opening.json)
 
-On Linux, install FFmpeg with `x11grab` and `libx264`, `smpq`, and Chrome or Chromium. From the repo root, create the practice map **before** starting the launcher so it goes into the private upload. The [map generator](examples/pilot/make_practice_map.py) reads the game settings from your own classic map and creates a new map with the recorded layout and 250 starting minerals.
+Install Python 3, `smpq`, and FFmpeg on the machine running the pilot. Create the practice map **before** starting the launcher so it goes into the private upload. The generator reads the settings from your own classic map and creates a new map with the recorded layout and 250 starting minerals. [Map generator](examples/make_practice_map.py)
 
 ```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install Pillow python-xlib 'websockets>=14'
 game_dir=/path/to/installed/Starcraft
-.venv/bin/python examples/pilot/make_practice_map.py \
+python3 examples/make_practice_map.py \
   "$game_dir/maps/BroodWar/WebMaps/(8)Big Game Hunters.scm" "$game_dir/maps/Cursor Practice.scm"
 ./play.sh "$game_dir" /path/to/disc.iso
 ```
 
-On the recording machine, use a dedicated X11 display. FFmpeg captures that whole display, including the browser frame. The published take used 1280×720. Open a single Chrome window on that display at 100% zoom, then paste the signed viewer link from `play.sh` into its tab.
+In StarCraft, choose **Single Player → Play Custom**, select **Cursor Practice.scm** with **Use Map Settings**, and leave the mission briefing open with **Start** visible. Use **Fastest** game speed to match the video.
+
+#### Browser pilot
+
+Use this example to record the whole browser and show the local cursor while Voxl’s video worker is paused. On Linux, use a dedicated X11 display with FFmpeg’s `x11grab` and `libx264`. The published take used 1280×720. Open a single Chrome or Chromium window on that display at 100% zoom, then paste the signed viewer link from `play.sh` into its tab. [Browser pilot](examples/browser-pilot/pilot.py)
 
 ```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install Pillow python-xlib 'websockets>=14'
 google-chrome --ozone-platform=x11 --force-device-scale-factor=1 --start-maximized \
   --no-first-run --no-default-browser-check --remote-debugging-port=9222 \
   --user-data-dir="$(mktemp -d)" about:blank
 ```
 
-In StarCraft, choose **Single Player → Play Custom**, select **Cursor Practice.scm** with **Use Map Settings**, and leave the mission briefing open with **Start** visible. Use **Fastest** game speed to match the video. In another terminal with Chrome’s `DISPLAY` and `XAUTHORITY`, run the pilot with a new output directory.
+In another terminal with Chrome’s `DISPLAY` and `XAUTHORITY`, run the pilot with a new output directory.
 
 ```bash
-.venv/bin/python examples/pilot/pilot.py ~/starcraft-take-01
+.venv/bin/python examples/browser-pilot/pilot.py ~/starcraft-browser-take-01
 ```
 
 The output contains `opening.mp4`, screenshots of the opening, and `trace.json` with action times and Voxl statistics. During capture the address bar shows the viewer’s origin. The pilot restores the signed URL when capture finishes.
+
+#### SDK pilot
+
+Use Node.js 22 or later and set `RUN_CLOUD_API_KEY` for the account that owns the sandbox. Set `sandbox_id` to the ID printed by `play.sh`. To reach the briefing without a browser, inspect the desktop with `runcloud sandbox screenshot "$sandbox_id" --output screen.png` and navigate with `runcloud sandbox click "$sandbox_id" X Y` and `runcloud sandbox key "$sandbox_id" Return`. [SDK pilot](examples/sdk-pilot/pilot.ts)
+
+```bash
+sandbox_id=sbx_your_sandbox_id
+runcloud sandbox exec "$sandbox_id" 'apt-get update -qq && apt-get install -y -qq --no-install-recommends ffmpeg'
+npm ci --prefix examples/sdk-pilot
+node --experimental-strip-types examples/sdk-pilot/pilot.ts "$sandbox_id" ~/starcraft-sdk-take-01
+```
+
+The SDK takes a briefing screenshot, then runs the timed actions on the sandbox’s X11 display in a single command. FFmpeg records the 640×480 guest screen with its cursor, and the SDK downloads `opening.mp4`, screenshots, and `trace.json`. Use the browser pilot to demonstrate the browser-local cursor over paused video or to collect Voxl statistics.

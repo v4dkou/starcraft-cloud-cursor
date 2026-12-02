@@ -14,7 +14,8 @@ from desk import Desktop
 from record_browser import Browser
 
 
-HUD_BOX = (792, 90, 811, 110)  # Mineral icon in the published recording.
+OPENING = json.loads((Path(__file__).resolve().parents[1] / 'opening.json').read_text())
+HUD_BOX = OPENING['hudBox']  # Mineral icon in the published recording.
 MOVIE = Path(__file__).resolve().parents[2] / 'media' / 'starcraft-opening.mp4'
 
 
@@ -123,7 +124,7 @@ def capture(desk, output):
 
 def play(browser, desk, output, reference):
     caption(browser, 'TERRAN PRACTICE\n250 starting minerals\n\nAgent controlling Chrome')
-    desk.click(929, 600)  # Start on the mission briefing screen.
+    desk.click(*OPENING['start'])  # Start on the mission briefing screen.
     box = (*desk.point(*HUD_BOX[:2]), *desk.point(*HUD_BOX[2:]))
     deadline = time.monotonic() + 20
     while time.monotonic() < deadline:
@@ -146,64 +147,42 @@ def play(browser, desk, output, reference):
         print(f'{elapsed:6.2f}s  {action}', flush=True)
 
     mark('game HUD visible')
-    desk.snap().save(output / 'first-frame.png')
     browser.evaluate('''window.pilotSamples = []; window.pilotSampler = setInterval(() => {
         if (window.voxlStats) window.pilotSamples.push({...window.voxlStats, at: Date.now()});
     }, 1000); true''')
-    at(.20)
-    desk.drag(525, 438, 679, 489)
-    desk.click(365, 382, button=3)
-    mark('assigned initial SCVs to minerals')
-    caption(browser, 'TERRAN PRACTICE\n250 starting minerals\n\n1  Send SCVs to minerals')
 
-    at(2.0)
-    desk.click(640, 344)  # Command Center.
-    at(2.65)
-    desk.click(905, 580)  # Train SCV.
-    at(3.32)
-    desk.click(905, 580)
-    mark('queued two SCVs')
-    caption(browser, 'TERRAN PRACTICE\n250 starting minerals\n\n2  Train more SCVs')
-    at(4.15)
-    desk.snap().save(output / 'scvs-queued.png')
+    actions = {
+        'snap': lambda name: desk.snap().save(output / name),
+        'drag': desk.drag,
+        'click': desk.click,
+        'key': desk.key,
+        'glide': desk.glide,
+    }
+    for step in OPENING['steps']:
+        if 'at' in step:
+            at(step['at'])
+        if 'wait' in step:
+            time.sleep(step['wait'])
+        actions[step['action']](*step['args'])
+        if 'mark' in step:
+            mark(step['mark'])
+            caption(browser, 'TERRAN PRACTICE\n250 starting minerals\n\n' + step['caption'])
 
-    at(5.0)
-    desk.click(711, 461)  # Select a worker, open Build, then select Barracks.
-    at(5.62)
-    desk.key('b')
-    at(6.23)
-    desk.key('b')
-    at(7.0)
-    desk.glide(829, 353)
-    at(7.48)
-    desk.click(829, 353)
-    mark('sent Barracks placement')
-    caption(browser, 'TERRAN PRACTICE\n250 starting minerals\n\n3  Build a Barracks')
-    at(10.5)
-    desk.snap().save(output / 'barracks.png')
-    at(11.8)
-    desk.glide(705, 300)
-    desk.key('Right', duration=.235)
-    time.sleep(.7)
-    desk.click(298, 619)  # Recenter via the minimap.
-    time.sleep(.6)
-    desk.glide(705, 304)
-    at(18)
-    desk.snap().save(output / 'progress.png')
-    at(29.92)
-    desk.snap().save(output / 'end.png')
-    at(30)
+    at(OPENING['openingSeconds'])
     samples = browser.evaluate('clearInterval(window.pilotSampler); window.pilotSamples')
 
     with browser.paused_video():
         mark('video worker paused')
         caption(browser, 'VIDEO WORKER PAUSED\n\nThe game image is frozen.\nThe local cursor keeps moving.')
         motion_start = time.monotonic()
-        for i in range(145):
-            t = i * .018
-            desk.move(830 + 49 * math.sin(15 * t), 304 + 32 * math.sin(28 * t))
-            time.sleep(max(0, motion_start + t + .018 - time.monotonic()))
-        time.sleep(.32)
+        motion = OPENING['cursorMotion']
+        x, y = motion['center']
+        radius_x, radius_y = motion['radius']
+        for i in range(motion['samples']):
+            t = i * motion['interval']
+            desk.move(x + radius_x * math.sin(15 * t), y + radius_y * math.sin(28 * t))
+            time.sleep(max(0, motion_start + t + motion['interval'] - time.monotonic()))
+        time.sleep(motion['hold'])
     mark('video worker resumed')
     (output / 'trace.json').write_text(json.dumps({'events': events, 'voxl': samples}, indent=2) + '\n')
 
@@ -214,7 +193,7 @@ def main():
     parser.add_argument('--cdp-port', type=int, default=9222, help='local Chrome debugging port (default: 9222)')
     args = parser.parse_args()
     reference = hud_reference()
-    with closing(Browser(args.cdp_port)) as browser, closing(Desktop()) as desk:
+    with closing(Browser(args.cdp_port)) as browser, closing(Desktop(OPENING['recordedSurface'])) as desk:
         locate_game(browser, desk)
         args.output.mkdir(parents=True, exist_ok=False)
         with recording_tab(browser), capture(desk, args.output):
