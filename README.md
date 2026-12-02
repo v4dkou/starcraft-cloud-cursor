@@ -8,17 +8,17 @@ Run your own StarCraft v1.10 in Wine and stream it to a browser. A small, versio
 
 ## The recording
 
-An agent read screenshots, controlled Google Chrome with mouse and keyboard events, and captured the whole window with FFmpeg. In the first 30 seconds of a single-player practice scenario with 250 starting minerals, it assigned SCVs to minerals, trained two more, and started a Barracks. The clip ends with a three-second DevTools pause of the video worker, while the native cursor keeps moving.
+An agent read screenshots, controlled Google Chrome with mouse and keyboard events, and captured the whole window with FFmpeg. In the first 30 seconds of a single-player practice scenario with 250 starting minerals and the fastest in-game speed, it assigned SCVs to minerals, trained two more, and started a Barracks. The clip ends with a three-second DevTools pause of the video worker, while the native cursor keeps moving. The video uses the captured Chrome frames throughout.
 
 | Measurement | Result |
 | --- | --- |
 | Guest stream | 640×480 in one Chrome tab over a password-authenticated run.cloud dev hostname |
-| Browser decoded screen updates | Median 52/s, mean 49/s across 29 one-second observations |
-| WebSocket application RTT | Recent-window minimum 463–466 ms in two observations around the take |
-| Mouse-down to visible in-game Menu | Median 434 ms, range 384–646 ms across seven clicks immediately after the take |
+| Browser decoded screen updates | Median 54/s, mean 51/s across 30 one-second observations |
+| WebSocket application RTT | Recent-window minimum 253–255 ms in eight observations on the same connection around rehearsal |
+| Mouse-down to visible in-game Menu | Median 391 ms, range 362–458 ms across seven clicks on the same route before the take |
 | Whole-window capture | 1280×720 H.264 at 60 fps, independently of stream frame rate |
 
-The click measurement starts at the local X11 mouse-down and ends when Chrome shows the game’s Menu title. During the cursor jiggle, two frames 250 ms apart had 499 changed pixels in the pointer area above the pixel-difference threshold and zero elsewhere in the game viewport. The demo measures pointer independence from video. It measures click feedback separately.
+The click measurement starts at the local X11 mouse-down and ends when Chrome shows the game’s Menu title. During the cursor jiggle, two frames 250 ms apart had 428 changed pixels in the pointer area above the pixel-difference threshold and zero elsewhere in the game viewport. The cursor test measures pointer independence from video. The click test measures the time it takes the game to respond. In seconds 10–30, a fixed playfield crop showed a median of 16.5 visible changes per second, up from 8 in the original recording. The 95th-percentile gap fell from 250 ms to 133 ms. The retake still had occasional longer gaps.
 
 ## Bring your own game
 

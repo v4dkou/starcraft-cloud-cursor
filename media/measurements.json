@@ -1,5 +1,5 @@
 {
-  "scenario": "Terran Cursor Practice, 250 starting minerals",
+  "scenario": "Terran Cursor Practice, 250 starting minerals, fastest in-game speed",
   "browser": "Google Chrome 158",
   "game_resolution": [
     640,
@@ -11,59 +11,87 @@
   ],
   "capture_frames_per_second": 60,
   "decoded_update_samples_hz": [
-    44,
-    41,
-    29.01,
-    52.98,
-    54.02,
-    51.98,
-    43.01,
-    46.0,
-    54.99,
-    54.02,
-    54.92,
-    53.06,
+    25.99,
+    40.0,
+    42.03,
+    38.98,
+    60.64,
+    48.3,
+    42.99,
+    38.02,
+    42.89,
+    57.12,
+    41.02,
+    56.98,
+    30.01,
+    33.99,
+    18.0,
+    28,
     43.0,
-    50.02,
-    56,
-    50.01,
-    54.98,
-    54,
-    56.99,
-    59.01,
-    63,
-    60.99,
-    63.03,
-    42.74,
-    39.14,
-    39.0,
-    36.01,
-    36.99,
-    27.01
+    64.03,
+    67.97,
+    68.04,
+    54.99,
+    69.01,
+    67.99,
+    66.83,
+    68.1,
+    68.08,
+    61,
+    59.98,
+    53,
+    67.03
   ],
   "recent_minimum_websocket_rtt_ms_observations": [
-    463,
-    466
+    254,
+    254,
+    254,
+    253,
+    253,
+    253,
+    253,
+    255
   ],
   "click_to_visible_feedback": {
-    "method": "Local X11 mouse-down on the in-game Menu button to visible Game Menu heading in Chrome",
+    "method": "XTest mouse down to visible Game Menu heading in the local Chrome window",
     "milliseconds": [
-      383.6,
-      418.6,
-      570.3,
-      434.0,
-      496.6,
-      645.5,
-      432.9
-    ]
+      458.2,
+      383.2,
+      390.5,
+      379.5,
+      396.9,
+      447.0,
+      362.2
+    ],
+    "sample_context": "Same Chrome session and viewer route, before the final take"
   },
+  "visible_playfield_motion": {
+    "method": "From seconds 10\u201330 in each Chrome recording, count frame-to-frame changes with more than 16 luma levels of difference across at least 35 pixels in a 362\u00d7288 playfield crop at (323,219)",
+    "original": {
+      "median_changes_per_second": 8.0,
+      "p95_gap_ms": 250.0,
+      "max_gap_ms": 500.0
+    },
+    "retake": {
+      "median_changes_per_second": 16.5,
+      "p95_gap_ms": 133.3,
+      "max_gap_ms": 666.7
+    }
+  },
+  "guest_rehearsal_distinct_playfield_frames_per_second": [
+    21,
+    24,
+    21,
+    24,
+    26
+  ],
   "cursor_proof": {
     "video_frame_times_s": [
-      31.0,
-      31.25
+      31.5,
+      31.75
     ],
     "pixel_difference_threshold": 22,
-    "changed_pixels_inside_pointer_area": 499,
+    "changed_pixels_inside_pointer_area": 428,
     "changed_pixels_elsewhere_in_game_viewport": 0
   }
 }
