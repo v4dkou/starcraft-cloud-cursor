@@ -43,7 +43,9 @@ grab = subprocess.Popen([
 ], stdout=subprocess.PIPE)
 try:
     while frame := grab.stdout.read(len(target)):
-        if len(frame) == len(target) and sum(abs(a - b) for a, b in zip(frame, target)) / len(target) < 20:
+        # The reference comes from a scaled, H.264-encoded browser frame.
+        # Native X11 pixels still matched at 22 on the live desktop; the briefing was above 45.
+        if len(frame) == len(target) and sum(abs(a - b) for a, b in zip(frame, target)) / len(target) < 30:
             sys.exit(0)
     sys.exit(1)
 finally:

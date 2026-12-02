@@ -48,7 +48,7 @@ python3 examples/make_practice_map.py \
 ./play.sh "$game_dir" /path/to/disc.iso
 ```
 
-In StarCraft, choose **Single Player → Play Custom**, select **Cursor Practice.scm** with **Use Map Settings**, and leave the mission briefing open with **Start** visible. Use **Fastest** game speed to match the video.
+In StarCraft, choose **Single Player → Play Custom** and select **Cursor Practice.scm** with **Use Map Settings**. For a fresh player profile, start the map once, clear **Show Tips at Startup**, and set game speed to **Fastest** under **Options → Speed**. Quit the mission, reopen the map, and leave it at the briefing with **Start** visible.
 
 #### Browser pilot
 
