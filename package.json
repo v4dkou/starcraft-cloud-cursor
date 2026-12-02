@@ -1,0 +1,9 @@
+{
+  "name": "starcraft-cloud-cursor",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "play": "node play.mjs" },
+  "dependencies": { "@run-cloud/sdk": "0.78.1" },
+  "overrides": { "tar": "8.0.5" }
+}
