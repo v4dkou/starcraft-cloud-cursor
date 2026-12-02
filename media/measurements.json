@@ -1,0 +1,69 @@
+{
+  "scenario": "Terran Cursor Practice, 250 starting minerals",
+  "browser": "Google Chrome 158",
+  "game_resolution": [
+    640,
+    480
+  ],
+  "capture_resolution": [
+    1280,
+    720
+  ],
+  "capture_frames_per_second": 60,
+  "decoded_update_samples_hz": [
+    44,
+    41,
+    29.01,
+    52.98,
+    54.02,
+    51.98,
+    43.01,
+    46.0,
+    54.99,
+    54.02,
+    54.92,
+    53.06,
+    43.0,
+    50.02,
+    56,
+    50.01,
+    54.98,
+    54,
+    56.99,
+    59.01,
+    63,
+    60.99,
+    63.03,
+    42.74,
+    39.14,
+    39.0,
+    36.01,
+    36.99,
+    27.01
+  ],
+  "recent_minimum_websocket_rtt_ms_observations": [
+    463,
+    466
+  ],
+  "click_to_visible_feedback": {
+    "method": "Local X11 mouse-down on the in-game Menu button to visible Game Menu heading in Chrome",
+    "milliseconds": [
+      383.6,
+      418.6,
+      570.3,
+      434.0,
+      496.6,
+      645.5,
+      432.9
+    ]
+  },
+  "cursor_proof": {
+    "video_frame_times_s": [
+      31.0,
+      31.25
+    ],
+    "pixel_difference_threshold": 22,
+    "changed_pixels_inside_pointer_area": 499,
+    "changed_pixels_elsewhere_in_game_viewport": 0
+  }
+}
