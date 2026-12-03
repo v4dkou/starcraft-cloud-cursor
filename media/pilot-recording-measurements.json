@@ -1,0 +1,91 @@
+{
+  "browser": "Chrome/158.0.0.0",
+  "sandbox_image": "runcloud/desktop",
+  "game_resolution": [
+    640,
+    480
+  ],
+  "chrome_capture_resolution": [
+    1280,
+    720
+  ],
+  "chrome_capture_pacing": {
+    "captured_frames": 2102,
+    "average_frames_per_second": 60.0,
+    "median_gap_ms": 17.0,
+    "p95_gap_ms": 17.0,
+    "max_gap_ms": 22.0,
+    "gaps_over_25_ms": 0
+  },
+  "sdk_capture_pacing": {
+    "captured_frames": 2062,
+    "average_frames_per_second": 60.0,
+    "median_gap_ms": 16.67,
+    "p95_gap_ms": 16.67,
+    "max_gap_ms": 16.67,
+    "gaps_over_25_ms": 0
+  },
+  "chrome_first_playable_frame_seconds": 1.9,
+  "browser_reported_decoded_updates": {
+    "samples_hz": [
+      67,
+      67,
+      68,
+      67,
+      68,
+      67.99,
+      68.01,
+      67,
+      68,
+      65,
+      68.01,
+      66.99,
+      68,
+      68,
+      68,
+      67,
+      68,
+      68,
+      68,
+      66.99,
+      68.01,
+      68,
+      68,
+      67,
+      68,
+      68,
+      68,
+      68,
+      67,
+      68
+    ],
+    "median_hz": 68.0
+  },
+  "visible_playfield_motion": {
+    "method": "In opening seconds 10–30, count frame changes of more than 16 luma levels in at least 35 pixels in a 362×288 crop at (323,219). Use the recorded frame timestamps for gaps.",
+    "earlier_chrome_capture": {
+      "median_changes_per_second": 16.5,
+      "p95_gap_ms": 133.3,
+      "max_gap_ms": 666.7
+    },
+    "new_chrome_capture": {
+      "median_changes_per_second": 18.0,
+      "p95_gap_ms": 67.0,
+      "max_gap_ms": 483.0
+    }
+  },
+  "paused_video": {
+    "video_times_seconds": [
+      33.341,
+      33.571
+    ],
+    "changed_pixels": 418,
+    "bounds_in_recording": [
+      794,
+      335,
+      900,
+      361
+    ],
+    "rgb_channel_threshold": 22
+  }
+}

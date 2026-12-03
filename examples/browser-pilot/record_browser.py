@@ -30,11 +30,7 @@ class Browser:
         message = json.loads(self.socket.recv(timeout=remaining))
         method = message.get('method')
         params = message.get('params', {})
-        if method == 'Target.attachedToTarget':
-            target = params['targetInfo']
-            if target['type'] == 'worker' and urlsplit(target['url']).path.endswith('/worker.js'):
-                self.worker = params['sessionId']
-        elif method == 'Target.detachedFromTarget' and params['sessionId'] == self.worker:
+        if method == 'Target.detachedFromTarget' and params['sessionId'] == self.worker:
             self.worker = None
             self.paused = False
         elif message.get('sessionId') == self.worker and method in ('Debugger.paused', 'Debugger.resumed'):
@@ -65,23 +61,38 @@ class Browser:
 
     @contextmanager
     def paused_video(self):
-        self.send('Target.setAutoAttach', {
-            'autoAttach': True, 'waitForDebuggerOnStart': False, 'flatten': True,
-        })
-        deadline = time.monotonic() + 5
-        while self.worker is None:
-            self.receive(deadline)
-        worker = self.worker
-        self.send('Debugger.enable', session=worker)
+        def is_video_worker(target):
+            if target['type'] != 'worker':
+                return False
+            url = target['url']
+            scheme = urlsplit(url)
+            # Stock builds may embed the WebCodecs worker in a data URL.
+            if scheme.scheme == 'data':
+                return 'VideoDecoder' in url and 'EncodedVideoChunk' in url
+            return scheme.path.endswith('/worker.js')
+
+        targets = self.send('Target.getTargets')['targetInfos']
+        workers = [target for target in targets if is_video_worker(target)]
+        if len(workers) != 1:
+            raise RuntimeError('Expected one Voxl video worker in the dedicated Chrome profile')
+        worker = self.send('Target.attachToTarget', {
+            'targetId': workers[0]['targetId'], 'flatten': True,
+        })['sessionId']
+        self.worker = worker
         try:
-            self.send('Debugger.pause', session=worker)
-            deadline = time.monotonic() + 5
-            while not self.paused:
-                self.receive(deadline)
-            yield
-        finally:
+            self.send('Debugger.enable', session=worker)
             try:
-                if self.paused:
-                    self.send('Debugger.resume', session=worker)
+                self.send('Debugger.pause', session=worker)
+                deadline = time.monotonic() + 5
+                while not self.paused:
+                    self.receive(deadline)
+                yield
             finally:
-                self.send('Debugger.disable', session=worker)
+                try:
+                    if self.paused:
+                        self.send('Debugger.resume', session=worker)
+                finally:
+                    self.send('Debugger.disable', session=worker)
+        finally:
+            if self.worker is not None:
+                self.send('Target.detachFromTarget', {'sessionId': worker})
