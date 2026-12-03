@@ -1,0 +1,8 @@
+{
+  "name": "starcraft-multiplayer",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "dependencies": { "@run-cloud/sdk": "0.78.1" },
+  "overrides": { "tar": "8.1.0" }
+}

@@ -22,6 +22,19 @@ Run Cloud also sets a one-hour timeout. If the launcher is killed before it can 
 
 Append `--gpu` to select `runcloud/desktop-gpu` when the GPU desktop image is available on your account. Both profiles stream the game's 640×480 screen through Run Cloud's built-in Voxl viewer.
 
+### Two players in one sandbox
+
+For multiplayer, install Node.js 22 or newer and set `RUN_CLOUD_API_KEY`. Use the same game directory and ISO as above.
+
+```bash
+npm ci --prefix examples/multiplayer
+./play.sh /path/to/installed/Starcraft /path/to/disc.iso --multiplayer
+```
+
+The launcher prints a private browser link for each player. Player 1 uses the built-in desktop viewer. Player 2 has a separate Voxl stream and input over a temporary HTTPS tunnel with its own password. Player 2’s audio is disabled. Keep both links private and leave the launcher running while you play.
+
+In both windows, choose **Multiplayer**, choose the same edition of StarCraft, then select **Local Area Network (UDP)**. Create a lobby in Player 1 and join it from Player 2. Each game gets its own Wine prefix, X11 display, and IP address. A private virtual Ethernet link carries LAN discovery and game traffic between them inside the sandbox.
+
 ## How it works
 
 1. `patch_game.py` checks the exact game build. It replaces the software cursor blitter in a new executable while the game continues updating cursor type, animation and visibility.
