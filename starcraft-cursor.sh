@@ -30,19 +30,39 @@ UNIT
   systemctl daemon-reload
   systemctl stop desktop-panel.service desktop-terminal.service
   systemctl restart xvfb.service desktop-wm.service voxl.service voxl-view-only.service
-  if ! systemd-run --unit=starcraft --collect --property=Type=notify \
-    --property=NotifyAccess=all --property=TimeoutStartSec=180s \
-    /bin/bash "$source_dir/starcraft-cursor.sh" play; then
-    journalctl -u starcraft --no-pager -n 45 >&2
-    exit 1
+  start_player() {
+    local unit=$1
+    shift
+    if ! systemd-run --unit="$unit" --collect --property=Type=notify \
+      --property=NotifyAccess=all --property=TimeoutStartSec=180s \
+      /bin/bash "$source_dir/starcraft-cursor.sh" play "$@"; then
+      journalctl -u "$unit" --no-pager -n 45 >&2
+      return 1
+    fi
+  }
+  if [[ ${1:-} == multiplayer ]]; then
+    bash "$source_dir/multiplayer-guest.sh" "$2"
+    start_player starcraft 1 lan
+    start_player starcraft-player-2 2 lan
+  else
+    start_player starcraft
   fi
   exit
 fi
 
-export DISPLAY=:0
-prefix="$state/player/wine"
+player_number=${2:-1}
+home="$state/player"
+disc="$state/disc"
+if [[ $player_number == 2 ]]; then
+  home="$state/player2"
+  disc="$state/disc2"
+fi
+export DISPLAY=:$((player_number - 1))
+prefix="$home/wine"
 game="$prefix/drive_c/Starcraft"
-player=(runuser -u starcraft -- env "HOME=$state/player" "WINEPREFIX=$prefix" WINEARCH=win32 WINEDEBUG=-all)
+player=()
+if [[ ${3:-} == lan ]]; then player=(ip netns exec "starcraft-$player_number"); fi
+player+=(runuser -u starcraft -- env "HOME=$home" "WINEPREFIX=$prefix" WINEARCH=win32 WINEDEBUG=-all)
 bridge=
 loop=
 disc_mounted=
@@ -51,7 +71,7 @@ cleanup() {
   if [[ -n $bridge ]]; then kill "$bridge" 2>/dev/null || true; fi
   "${player[@]}" wineserver -k 2>/dev/null || true
   wait 2>/dev/null || true
-  if [[ -n $disc_mounted ]]; then fusermount -u "$state/disc"; fi
+  if [[ -n $disc_mounted ]]; then fusermount -u "$disc"; fi
   if [[ -n $loop ]]; then
     chgrp "$loop_gid" "$loop"
     chmod "$loop_mode" "$loop"
@@ -63,7 +83,7 @@ trap 'exit 143' TERM
 
 # Wine needs both the mounted files (d:) and the original block device (d::).
 # FUSE mounts the ISO on both desktop profiles.
-fuseiso -n "$source_dir/disc.iso" "$state/disc" -o allow_other,ro
+fuseiso -n "$source_dir/disc.iso" "$disc" -o allow_other,ro
 disc_mounted=1
 loop=$(losetup --find --show --read-only disc.iso)
 loop_gid=$(stat -c %g "$loop")
@@ -77,7 +97,7 @@ original=$(find "$game" -maxdepth 1 -type f -iname 'starcraft.exe' -print -quit)
 if [[ -z $original ]]; then echo "StarCraft.exe is missing from the game directory." >&2; exit 1; fi
 patched="$game/starcraft-local-cursor.exe"
 python3 patch_game.py "$original" "$patched"
-"${player[@]}" ln -sT "$state/disc" "$prefix/dosdevices/d:"
+"${player[@]}" ln -sT "$disc" "$prefix/dosdevices/d:"
 "${player[@]}" ln -sT "$loop" "$prefix/dosdevices/d::"
 for reg in "$game"/*.[rR][eE][gG]; do
   if [[ -f $reg ]]; then "${player[@]}" wine regedit /S "$reg"; fi
